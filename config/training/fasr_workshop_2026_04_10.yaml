@@ -1,0 +1,152 @@
+# FASR workshop training recipe.
+# Earlier workshop recipe; see docs/RELEASE_SCOPE.md for the paper comparison.
+
+paths:
+  profile: local_relative
+  data_path: data/sun_spw42
+  exp_dir: runs/fasr_workshop
+  imaging_template: config/imaging/R3D3_3L.yaml
+  profiles:
+    local_relative:
+      data_path: data/sun_spw42
+      exp_dir: runs/fasr_workshop
+
+training:
+  series: R3D3
+  layers: 3
+  architecture: uwdsr
+  im_dim_x: 512
+  im_dim_y: 512
+  cell_arcsec: 4.80132
+  start_iter: 1
+  end_iter: 4
+  batch_size: 5
+  batch_size_booster: 4
+  epochs_n1: 50
+  epochs_later: 50
+  epochs_booster: 25
+  lr_n1: 1.0e-5
+  lr_later: 1.0e-5
+  lr_booster: 1.0e-5
+  gpus: 1
+  precision: bf16-mixed
+  seed: 137
+  mat_ext: _mat
+  resume_from_ckpt:
+  auto_init_from_prev_iter: false
+
+imaging:
+  # Required for a full from-scratch N1->N4 chain because N{i+1} consumes
+  # rec/res outputs from N{i}. Disable if those files already exist.
+  run_after_each_iter: true
+  force_reimage_after_each_iter: false
+  image_after_final_iter: false
+  splits:
+    - trainingset_fullnumpy
+    - validationset_fullnumpy
+    - testset_fullnumpy
+
+iterations:
+  1:
+    model_profile: start_vis
+    loss_preset: n1_start_vis
+    res_file_ext: _dirty
+    rec_file_ext: ""
+    res_ext: _resN1
+    rec_ext: _recN1
+    args:
+      loss_w_base: 0.08
+      loss_w_bright: 1.00
+      loss_w_flux: 0.18
+      loss_w_ar_shape: 0.10
+      loss_w_vis_wnrmse: 0.08
+      loss_w_vis_corr: 0.01
+      loss_w_vis_hp: 0.025
+      loss_w_vis_hp_corr: 0.00
+      loss_w_pos: 0.02
+      loss_tau_img: 0.01
+      loss_focal_gamma: 1.0
+      loss_under_weight: 2.0
+      loss_over_weight: 1.0
+      loss_vis_warmup_steps: 1500
+
+  2:
+    model_profile: start_vis
+    loss_preset: n2_start_vis
+    res_file_ext: _resN1
+    rec_file_ext: _recN1
+    res_ext: _resN2
+    rec_ext: _recN2
+    args:
+      loss_w_base: 0.08
+      loss_w_bright: 1.00
+      loss_w_flux: 0.18
+      loss_w_ar_shape: 0.10
+      loss_w_vis_wnrmse: 0.08
+      loss_w_vis_corr: 0.01
+      loss_w_vis_hp: 0.025
+      loss_w_vis_hp_corr: 0.00
+      loss_w_pos: 0.02
+      loss_tau_img: 0.01
+      loss_focal_gamma: 1.0
+      loss_under_weight: 2.0
+      loss_over_weight: 1.0
+      loss_vis_warmup_steps: 1500
+
+  3:
+    model_profile: residual
+    loss_preset: n3_residual
+    res_file_ext: _resN2
+    rec_file_ext: _recN2
+    res_ext: _resN3
+    rec_ext: _recN3
+    args:
+      booster_disable: true
+      booster_mode: false
+      brightfix_disable: false
+      brightfix_only_iters: "3"
+      loss_fix_w_base: 0.03
+      loss_fix_w_bright: 0.70
+      loss_fix_w_flux: 0.12
+      loss_fix_w_ultracore: 0.28
+      loss_fix_w_core_peak: 0.16
+      loss_fix_w_core_edge: 0.06
+      loss_fix_w_topk_rel: 0.75
+      loss_fix_w_topk_flux: 0.28
+      loss_fix_w_topk_context: 0.10
+      loss_fix_w_ar_shape: 0.06
+      loss_fix_w_vis_wnrmse: 0.02
+      loss_fix_w_vis_corr: 0.00
+      loss_fix_w_vis_hp: 0.00
+      loss_fix_w_vis_hp_corr: 0.00
+      loss_fix_w_pos: 0.02
+      loss_fix_tau_img: 0.003
+      loss_fix_focal_gamma: 1.45
+      loss_fix_under_weight: 3.5
+      loss_fix_over_weight: 0.9
+      loss_fix_vis_warmup_steps: 300
+      loss_fix_topk_pixels: 20
+      loss_fix_topk_taper_sigma_px: 2.0
+      loss_fix_topk_under_weight: 4.5
+      loss_fix_topk_over_weight: 0.75
+      loss_fix_bright_fracs: [0.0005, 0.001, 0.0025, 0.005, 0.01, 0.02]
+      loss_fix_bright_weights: [4.0, 3.0, 2.0, 1.3, 0.7, 0.35]
+      loss_fix_shell_soft_frac: 0.0075
+      loss_fix_shape_frac: 0.04
+      loss_fix_ultracore_frac: 0.0008
+      loss_fix_core_edge_frac: 0.006
+
+  4:
+    model_profile: booster_aggressive
+    loss_preset: n4_booster_aggressive
+    res_file_ext: _resN3
+    rec_file_ext: _recN3
+    res_ext: _resN4
+    rec_ext: _recN4
+    args:
+      brightfix_disable: true
+      booster_disable: false
+      booster_start_iter: 4
+      booster_only_iters: "4"
+      booster_mode: true
+      booster_tight_start_iter: 4

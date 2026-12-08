@@ -1,0 +1,42 @@
+# Python and development environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+.DS_Store
+.idea/
+.vscode/
+
+# Local credentials
+.env
+.env.*
+*.pem
+*.key
+
+# Data, trained weights, and generated outputs
+/data/
+/results/
+/runs/
+/ckpt/
+/checkpoints/
+/training_sun_output/
+/experiments/
+/lightning_logs/
+/wandb/
+/data_inspection/
+/dbg_*/
+/tmp/
+*.log
+*.fits
+*.fit
+*.mat
+*.MS/
+*.ms/
+*.ckpt
+*.pt
+*.pth
+*.npy
+*.npz

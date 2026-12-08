@@ -1,0 +1,27 @@
+# Public example for the INCLUDED three-layer workshop models.
+# Replace sample paths and supply exactly one checkpoint per stage.
+# Run from the repository root with --yaml_file pointing to your edited copy.
+im_dim_x: 512
+im_dim_y: 512
+data_file: data/sun_spw42/testset_fullnumpy_mat/sun_id_example.mat
+gdth_file: data/sun_spw42/testset_fullnumpy/sun_id_example_gdth.fits
+output_path: results/testset_fullnumpy_recN4
+ckpt_path: runs/fasr_workshop/ckpt_series
+series: R3D3
+architecture: uwdsr
+layers: 3
+num_iter: 4
+operator_type: table
+res_on_gpu: true
+cpus: 1
+super_resolution: 1.0
+gen_nWimag: false
+natural_weight: false
+weight_type: uniform
+weight_gridsize: 2
+weight_robustness: 0
+save_all_outputs: false
+save_aux: false
+save_psf2x: false
+target_dynamic_range: 2000.0
+verbose: 1
